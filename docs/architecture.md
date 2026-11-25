@@ -35,7 +35,7 @@ sequenceDiagram
 | `skill/understand/pr-guide.md` | 依頼文がPR・ブランチのときの、説明文書の作り方 |
 | `skill/understand/app/server.js` | ローカルサーバー。依存パッケージなし（Node 18+ 標準のみ）。設定ファイルを持たない |
 | `skill/understand/app/public/` | 画面（素の JS。ビルドなし）。`favicon.svg` は方眼の上の虫めがね（紙・方眼・付箋の黄とインクの紺で、アプリと同じ色）。見た目は方眼ノート風 |
-| `skill/understand/app/public/vendor/` | marked 12.0.2 / DOMPurify 3.4.17 / mermaid 12.3.0 / vega 6.4.0 / vega-lite 6.5.0 / vega-embed 7.3.0（オフラインで動くよう同梱。ライセンス同梱） |
+| `skill/understand/app/public/vendor/` | marked 12.0.2 / DOMPurify 3.4.17 / mermaid 12.3.0 / vega 6.4.0 / vega-lite 6.5.0 / vega-embed 7.3.0 / highlight.js 11.12.0（オフラインで動くよう同梱。ライセンス同梱） |
 | `dev/` | 開発用（モック、e2e、SQL実行のテスト、サンプルPR作成、スキルのリンク）。デモの題材は作り話です |
 
 ## 作業フォルダ `<DIR>`
@@ -127,6 +127,7 @@ Sticky = {
   - `plantuml`（または `@startuml` で始まるコード）→ `plantuml.js` が Mermaid に書き換えて図にする。PlantUML 本体は Java が要るので同梱しない。対応はシーケンス図・クラス図・アクティビティ図のよく使う書き方だけで、書き換えられない行が1つでもあればコードのまま残す。元の図そのものではないので、図の下に元のコードを畳んで添える。
     - Mermaid のクラス図は `)` を含む行をメソッドの区画へ移す。そのため `string(20)` のような属性の括弧は全角にし、メソッドの下の説明（`.. 説明 ..`）はクラスの注記にまとめる。
 - コードブロックの見出し行「`~~~~python path/to/file.py:12`」は、`marked` の renderer で `data-file` / `data-start` にして、**ファイル名と実際の行番号**を表示する。`diff` は追加・削除行に色を付け、`@@` 見出しがあれば変更後の行番号を振る。
+- コードは `highlight.js` で色を付ける。言語は見出し行の言語、なければファイルの拡張子から決め、自動判定はしない。行番号を振るときは、まとめて色を付けてから行ごとに分ける（複数行の文字列やコメントが崩れないように）。diff は変更前・変更後をそれぞれ色付けして `+`/`-` を戻す。
 - 本筋のコードは常に行番号付き。選択すると「`file.py 12〜19行目`」を質問に添える。
 - 付箋の出どころの文には `mark.anc` を付け、そこから付箋へ線（SVG の曲線）を引く。描き直すたびに `rehighlight` で付け直す。
 - `focusSticky` は対象とその祖先を開くだけ。以前は他を全部たたんでいたが、付箋を動かしただけで畳まれて驚くのでやめた。まとめてたたむのは「すべてたたむ」。
@@ -137,7 +138,7 @@ Sticky = {
 
 ```bash
 mkdir /tmp/va && cd /tmp/va
-npm init -y && npm i dompurify marked mermaid vega vega-lite vega-embed
+npm init -y && npm i dompurify marked mermaid vega vega-lite vega-embed @highlightjs/cdn-assets
 npm audit                      # 0 件になる組み合わせを探す
 ```
 
@@ -149,6 +150,7 @@ npm audit                      # 0 件になる組み合わせを探す
 | marked | `marked.min.js` |
 | mermaid | `dist/mermaid.min.js` |
 | vega / vega-lite / vega-embed | `build/<名前>.min.js` |
+| @highlightjs/cdn-assets | `highlight.min.js`（よく使う言語だけの版） |
 
 vega-lite のメジャーを上げたら、`app.js` の `$schema` の既定値（`.../vega-lite/v6.json`）も合わせること。
 
