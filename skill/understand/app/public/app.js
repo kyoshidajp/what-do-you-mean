@@ -1,5 +1,5 @@
 'use strict';
-// understand-mode フロントエンド（依存：marked / DOMPurify / mermaid / vega-embed）
+// understand-mode フロントエンド（依存：marked / DOMPurify / mermaid / vega-embed / highlight.js）
 
 const $ = (s) => document.querySelector(s);
 const KIND = { question: '質問', detail: '詳しく', term: '用語', diagram: '図', data: 'データ', review: 'レビュー', memo: 'メモ', overview: '全体像' };
@@ -109,6 +109,7 @@ function numberLines(code) {
   const file = pre.dataset.file || '';
   const start = parseInt(pre.dataset.start, 10) || 1;
   const lines = code.textContent.replace(/\n$/, '').split('\n');
+  const colored = isDiff ? colorDiff(lines, langOfFile(file)) : colorLines(lines.join('\n'), langOf(code) || langOfFile(file));
   code.textContent = '';
   let oldNo = 0, newNo = 0;
   if (file) {
@@ -119,14 +120,15 @@ function numberLines(code) {
   const hasHunk = lines.some((l) => l.startsWith('@@'));
   let inHunk = false;
   lines.forEach((line, i) => {
-    const span = el('span', 'ln', line);
+    const span = el('span', 'ln');
+    span.innerHTML = colored[i];
     let label = String(i + start);
     if (isDiff) {
       // diff：@@ 見出しがあれば変更後の行番号、なければ番号なしで色だけ付ける
       label = '';
       const h = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)/);
       if (h) { oldNo = +h[1]; newNo = +h[2]; inHunk = true; span.classList.add('hunk'); }
-      else if (/^(diff |index |--- |\+\+\+ )/.test(line)) { inHunk = false; span.classList.add('meta'); }
+      else if (DIFF_META.test(line)) { inHunk = false; span.classList.add('meta'); }
       else if (line.startsWith('+')) { span.classList.add('add'); if (hasHunk && inHunk) label = String(newNo++); }
       else if (line.startsWith('-')) { span.classList.add('del'); if (hasHunk && inHunk) label = String(oldNo++); }
       else if (hasHunk && inHunk) { label = String(newNo); oldNo++; newNo++; }
@@ -135,6 +137,72 @@ function numberLines(code) {
     code.append(span);
   });
   code.parentElement.classList.add('numbered');
+}
+
+// ---------------- コードの色付け ----------------
+// 言語がわかるときだけ色を付ける。自動判定はしない（外れると、かえって読みにくい）。
+const DIFF_META = /^(diff |index |--- |\+\+\+ )/;
+const knownLang = (name) => (name && hljs.getLanguage(name) ? name : '');
+const langOf = (code) => knownLang((code.className.match(/language-([\w+#-]+)/) || [])[1]);
+const langOfFile = (file) => {
+  const base = (file || '').split('/').pop();
+  if (/^Dockerfile/i.test(base)) return knownLang('dockerfile');
+  if (/^Makefile$/i.test(base)) return knownLang('makefile');
+  return base.includes('.') ? knownLang(base.split('.').pop().toLowerCase()) : '';
+};
+
+// 1行ずつのHTMLにして返す。複数行にまたがる文字列やコメントも崩れないよう、
+// まとめて色を付けてから、開いている span を行の境目で閉じて開き直す。
+function colorLines(text, lang) {
+  if (!lang) return text.split('\n').map(escHtml);
+  const html = hljs.highlight(text, { language: lang, ignoreIllegals: true }).value;
+  const out = [], open = [];
+  let cur = '';
+  html.split(/(<span[^>]*>|<\/span>|\n)/).forEach((tok) => {
+    if (!tok) return;
+    if (tok === '\n') { out.push(cur + '</span>'.repeat(open.length)); cur = open.join(''); }
+    else if (tok.startsWith('<span')) { open.push(tok); cur += tok; }
+    else if (tok === '</span>') { open.pop(); cur += tok; }
+    else cur += tok;
+  });
+  out.push(cur);
+  return out;
+}
+
+// diff は変更前と変更後をそれぞれ1つのコードとして色付けし、行の頭の +/- を戻す。
+// 言語はファイルごとに「+++ b/path」から取る（なければ見出し行のファイル名）。
+function colorDiff(lines, fallbackLang) {
+  const out = new Array(lines.length);
+  let lang = fallbackLang, seg = [];
+  const flush = () => {
+    if (!seg.length) return;
+    const body = (i) => lines[i].slice(1);
+    const side = (keep) => {
+      const idx = seg.filter((i) => lines[i][0] !== keep);
+      const html = colorLines(idx.map(body).join('\n'), lang);
+      return new Map(idx.map((i, k) => [i, html[k]]));
+    };
+    const neu = side('-'), old = side('+');
+    seg.forEach((i) => { out[i] = escHtml(lines[i].slice(0, 1)) + (lines[i][0] === '-' ? old : neu).get(i); });
+    seg = [];
+  };
+  lines.forEach((line, i) => {
+    if (line.startsWith('@@') || DIFF_META.test(line)) {
+      flush();
+      const f = line.match(/^\+\+\+ (?:b\/)?(\S+)/);
+      if (f && f[1] !== '/dev/null') lang = langOfFile(f[1]) || fallbackLang;
+      out[i] = escHtml(line);
+    } else seg.push(i);
+  });
+  flush();
+  return out;
+}
+
+// 行番号を付けないコード（付箋の中の短い抜粋など）にも色を付ける
+function colorCode(code) {
+  const lang = langOf(code);
+  if (!lang) return;
+  code.innerHTML = colorLines(code.textContent.replace(/\n$/, ''), lang).join('\n') + '\n';
 }
 
 // 選択範囲がコードの何行目かを返す
@@ -528,12 +596,17 @@ function renderMessage(st, m) {
           pre.replaceWith(d);
         }
       } catch (_) {}
+      if (pre.parentNode) colorCode(code); // 結果の表にしなかったJSON
     } else if (lang === 'sql') {
       const ph = el('div');
       pre.replaceWith(ph);
-      ph.replaceWith(sqlBox(st, m, code.textContent, pre));
+      const sql = code.textContent;
+      colorCode(code);
+      ph.replaceWith(sqlBox(st, m, sql, pre));
     } else if (pre.dataset.file || lang === 'diff') {
       numberLines(code);
+    } else if (lang !== 'vega-lite' && lang !== 'vegalite') {
+      colorCode(code);
     }
   });
 

@@ -78,6 +78,17 @@ button { font-family: inherit; cursor: pointer; }
 .md code { font-family: var(--mono); font-size: 12px; background: var(--sand-100); padding: 1px 5px; border-radius: 3px; }
 .md pre { margin: 0 0 12px; padding: 12px; background: #fbfaf5; border: 1px solid var(--edge); border-radius: 3px; overflow-x: auto; }
 .md pre code { font-family: var(--mono); background: none; padding: 0; font-size: 12px; line-height: 1.7; white-space: pre; }
+/* コードの色（highlight.js のクラス）。紙の上で読める落ち着いた色にする */
+.hljs-comment, .hljs-quote { color: #8b8a80; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-meta .hljs-keyword { color: #8a3f9c; }
+.hljs-string, .hljs-regexp, .hljs-meta .hljs-string, .hljs-char.escape_ { color: #3d7a3a; }
+.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet { color: #b5541c; }
+.hljs-title, .hljs-section, .hljs-selector-id, .hljs-selector-class { color: #2f5f9e; }
+.hljs-type, .hljs-built_in, .hljs-class .hljs-title, .hljs-title.class_ { color: #a0612a; }
+.hljs-attr, .hljs-attribute, .hljs-name, .hljs-tag, .hljs-variable, .hljs-template-variable, .hljs-property { color: #2c7a84; }
+.hljs-meta, .hljs-subst { color: #5a7fa6; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
 .md table { border-collapse: collapse; margin: 0 0 12px; font-size: 12.5px; font-family: var(--font); }
 .md th, .md td { border: 1px solid var(--edge); padding: 5px 9px; text-align: left; }
 .md th { background: var(--sand-100); font-weight: 700; }
