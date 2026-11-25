@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# understand-mode（/understand スキル）を Claude Code にインストールする
+# what-do-you-mean（/what-do-you-mean スキル）を Claude Code にインストールする
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DEST="${HOME}/.claude/skills/understand"
+DEST="${HOME}/.claude/skills/what-do-you-mean"
 
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js が見つかりません。Node 18 以上を入れてから、もう一度実行してください。" >&2
@@ -17,7 +17,7 @@ fi
 
 mkdir -p "${HOME}/.claude/skills"
 rm -rf "${DEST}"
-cp -R "${HERE}/skill/understand" "${DEST}"
+cp -R "${HERE}/skill/what-do-you-mean" "${DEST}"
 
 echo "インストールしました：${DEST}"
-echo "Claude Code を開き直すと /understand が使えます。"
+echo "Claude Code を開き直すと /what-do-you-mean が使えます。"

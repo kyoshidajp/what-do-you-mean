@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// understand-mode ローカルサーバー
+// what-do-you-mean ローカルサーバー
 // 使い方: node server.js --dir <作業フォルダ> --session <メインのセッションID> --cwd <プロジェクトのパス> [--port 0] [--no-open]
 // 依存パッケージなし（Node 18+ の標準モジュールのみ）
 
@@ -13,10 +13,10 @@ const { spawn, execFile } = require('child_process');
 
 // ---------- 引数と設定 ----------
 const args = parseArgs(process.argv.slice(2));
-const WORK_DIR = path.resolve(args.dir || fs.mkdtempSync(path.join(os.tmpdir(), 'understand-')));
+const WORK_DIR = path.resolve(args.dir || fs.mkdtempSync(path.join(os.tmpdir(), 'what-do-you-mean-')));
 const PROJECT_CWD = path.resolve(args.cwd || process.cwd());
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const CLAUDE_BIN = process.env.UNDERSTAND_CLAUDE_BIN || 'claude';
+const CLAUDE_BIN = process.env.WHAT_DO_YOU_MEAN_CLAUDE_BIN || 'claude';
 
 // このサーバーは誰でも叩ける場所（127.0.0.1）にいる。同じマシンの別のページや別のプロセスから
 // 勝手に操作されないよう、起動ごとに合言葉を作る。URLに載せてブラウザに渡し、APIでは毎回照合する。
@@ -25,7 +25,7 @@ let PORT = 0; // listen してから決まる
 
 // 設定ファイルは持たない。モデルも道具もSQLの書き方も、分身がメインの文脈から引き継ぐ。
 // 変えられるのは待ち時間だけ。重い調べものをさせるときに伸ばす。
-const TIMEOUT_SEC = Number(process.env.UNDERSTAND_TIMEOUT_SEC) || 300;
+const TIMEOUT_SEC = Number(process.env.WHAT_DO_YOU_MEAN_TIMEOUT_SEC) || 300;
 
 // 寄り道は一番軽い思考量で回す。メインと同じモデルのまま、effort だけ落とす。
 // 深く考えさせたいのはメインの仕事で、ここは「わからないところを聞く」ための場所なので。
@@ -127,7 +127,7 @@ function cleanupForkedSessions() {
 
 // ---------- Claude 呼び出し ----------
 const SYSTEM_APPEND = [
-  'あなたは今「understand-mode」の説明役です。ユーザーは、この会話でClaudeが出した内容（本筋）を理解しようとしています。',
+  'あなたは今「what-do-you-mean」の説明役です。ユーザーは、この会話でClaudeが出した内容（本筋）を理解しようとしています。',
   '目的は説明して理解を助けることです。ファイルの編集はしないでください。',
   'コマンドの実行は、ユーザーが承認したSQLを実行するときだけ行ってください。それ以外では実行しないでください。',
   '日本語で、短く、具体例を使って答えてください。見出しは使わず、段落と短い箇条書きだけにしてください。',
@@ -249,7 +249,7 @@ function denyReason(req, url) {
   if (host !== `127.0.0.1:${PORT}` && host !== `localhost:${PORT}`) return 'ホスト名が違います';
   const origin = req.headers.origin;
   if (origin && origin !== `http://127.0.0.1:${PORT}` && origin !== `http://localhost:${PORT}`) return '別のページからは操作できません';
-  const given = req.headers['x-understand-token'] || url.searchParams.get('t') || '';
+  const given = req.headers['x-what-do-you-mean-token'] || url.searchParams.get('t') || '';
   // 長さが違っても時間差が出ないように、長さを先に見てから定数時間で比べる
   if (given.length !== TOKEN.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(TOKEN))) return '合言葉が違います';
   return null;
@@ -260,7 +260,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname.startsWith('/api/')) {
       const deny = denyReason(req, url);
-      if (deny) return send(res, 403, { ok: false, error: `${deny}。understand-modeのURLから開き直してください。` });
+      if (deny) return send(res, 403, { ok: false, error: `${deny}。what-do-you-meanのURLから開き直してください。` });
     }
     if (req.method === 'GET' && url.pathname === '/api/init') {
       const mdPath = path.join(WORK_DIR, 'main.md');
@@ -360,7 +360,7 @@ server.listen(Number(args.port || 0), '127.0.0.1', () => {
   const url = `http://127.0.0.1:${PORT}/?t=${TOKEN}`;
   fs.writeFileSync(path.join(WORK_DIR, 'url.txt'), url + '\n');
   fs.writeFileSync(path.join(WORK_DIR, 'server.pid'), String(process.pid));
-  console.log(`understand-mode: ${url}`);
+  console.log(`what-do-you-mean: ${url}`);
   console.log(`作業フォルダ: ${WORK_DIR}`);
   console.log(`メインのセッション: ${mainSessionId || '(見つかりません)'}`);
   console.log(`分身を動かす場所: ${SPAWN_CWD}`);
