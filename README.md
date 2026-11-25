@@ -25,7 +25,6 @@ Claude Code の出力を、付箋のホワイトボードで寄り道しなが�
 - PRを対象にする場合：`gh` コマンド（なければブランチの差分で代わりにします）
 - Node.js 18 以上
 - データの付箋でSQLを実行する場合：あなたの Claude が普段データを取れていること（psql でも Redash の MCP でも、いつものやり方のままで構いません）
-- PRモードは `gh` があれば使いますが、作者の環境では GitHub につなげなかったため、ブランチ差分での代替手順でしか試していません
 
 追加の npm パッケージは不要です。図・グラフ・コードの色付けのライブラリは同梱しています（ネット接続がなくても描画できます）。PlantUML の図を描くのに Java も要りません。
 
@@ -34,7 +33,7 @@ Claude Code の出力を、付箋のホワイトボードで寄り道しなが�
 ## インストール
 
 ```bash
-git clone https://github.com/fkubota/understand-mode.git
+git clone https://github.com/kyoshidajp/understand-mode.git
 cd understand-mode
 bash install.sh
 ```
