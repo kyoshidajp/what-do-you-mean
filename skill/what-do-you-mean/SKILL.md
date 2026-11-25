@@ -1,11 +1,11 @@
 ---
-name: understand
-description: Claudeの出力（調査結果・説明・設計）、PR、コード、未コミットの差分を、付箋のホワイトボードで寄り道しながら理解する「understand-mode」を起動する。「/understand このPRを理解したい」のように依頼文から始めると、説明文書を作ってから開く。ユーザーが /understand と打ったときに使う。
+name: what-do-you-mean
+description: Claudeの出力（調査結果・説明・設計）、PR、コード、未コミットの差分を、付箋のホワイトボードで寄り道しながら理解する「what-do-you-mean」を起動する。「/what-do-you-mean このPRを理解したい」のように依頼文から始めると、説明文書を作ってから開く。ユーザーが /what-do-you-mean と打ったときに使う。
 argument-hint: "[-0 図なし | -1 図を挟む | -2 図解向けに書き直す（省略時はこれ。直前の回答だけ -1）] [-o 全体像の付箋を貼る] [理解したいこと（例：このPRを理解したい） | ファイルのパス | diff | 省略で直前の回答]"
 disable-model-invocation: true
 ---
 
-# understand-mode
+# what-do-you-mean
 
 ユーザーが、あなた（このセッションのClaude）の出力を理解するために、ローカルのホワイトボードアプリを起動する。
 アプリの中の質問には、このセッションを分岐させたClaudeが答える。このセッション自体の会話は汚れない。
@@ -15,7 +15,7 @@ disable-model-invocation: true
 1. 作業フォルダを作る。
 
    ```bash
-   mktemp -d "${TMPDIR:-/tmp}/understand-XXXXXX"
+   mktemp -d "${TMPDIR:-/tmp}/what-do-you-mean-XXXXXX"
    ```
 
    出力されたパスを、以降 `<DIR>` とする。
@@ -31,7 +31,7 @@ disable-model-invocation: true
    `-0` `-1` `-2` のどれも付いていなければ、**`-2` として扱う**。ただし対象が**直前の回答**（残りの引数が空）のときだけは `-1` として扱う。直前の回答はユーザーが理解したい元の言葉なので、明示されない限り書き直さない。
 
    例：`-o このPRを理解したい` なら、図を入れて書き直しつつ（`-2`）、全体像の付箋も貼る。`-2 -o` と同じ。
-   例：`/understand` だけなら、直前の回答をそのまま置き、段落のあいだに図を挟む（`-1`）。
+   例：`/what-do-you-mean` だけなら、直前の回答をそのまま置き、段落のあいだに図を挟む（`-1`）。
    例：`-0 src/report.py` なら、図を入れずにそのまま置く。
    詳しい作法は、このあとの「2. 図のモード」と「3. 全体像の付箋」を読む。
 

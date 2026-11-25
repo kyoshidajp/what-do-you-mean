@@ -1,14 +1,14 @@
 'use strict';
-// understand-mode フロントエンド（依存：marked / DOMPurify / mermaid / vega-embed / highlight.js / plantuml.js）
+// what-do-you-mean フロントエンド（依存：marked / DOMPurify / mermaid / vega-embed / highlight.js / plantuml.js）
 
 const $ = (s) => document.querySelector(s);
 const KIND = { question: '質問', detail: '詳しく', term: '用語', diagram: '図', data: 'データ', review: 'レビュー', memo: 'メモ', overview: '全体像' };
 const ACTION_LABEL = { detail: 'もっと詳しく', term: 'この用語を調べる', diagram: '図で見せて', data: 'データで確かめたい', review: 'ここをレビューして' };
 const WIRE_COLOR = { question: '#c9a400', detail: '#c9a400', term: '#5f70b6', diagram: '#9a937f', data: '#476b92', review: '#3f8f5a', memo: '#9fbddf', overview: '#c4765a' };
-const STORE_KEY = 'understand-state';
+const STORE_KEY = 'what-do-you-mean-state';
 // サーバーが発行した合言葉。URLから受け取り、API呼び出しのたびに添える
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
-const apiHeaders = { 'Content-Type': 'application/json', 'X-Understand-Token': TOKEN };
+const apiHeaders = { 'Content-Type': 'application/json', 'X-What-Do-You-Mean-Token': TOKEN };
 
 const S = { stickies: {}, order: [], pan: { x: 40, y: 20 }, zoom: 1, seq: 0, focus: null, seeded: false };
 let pendingCount = 0;
@@ -49,7 +49,7 @@ async function post(url, body) {
     const r = await fetch(url, { method: 'POST', headers: apiHeaders, body: JSON.stringify(body) });
     return await r.json();
   } catch (e) {
-    return { ok: false, error: 'ローカルサーバーに接続できませんでした。understand-modeを起動し直してください。' };
+    return { ok: false, error: 'ローカルサーバーに接続できませんでした。what-do-you-meanを起動し直してください。' };
   }
 }
 

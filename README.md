@@ -1,10 +1,10 @@
-# understand-mode（/understand）
+# what-do-you-mean（/what-do-you-mean）
 
 Claude Code の出力を、付箋のホワイトボードで寄り道しながら理解するためのスキルです。
 
 わからない文を選ぶと、その場に付箋が生えます。付箋の中では、メインの文脈を引き継いだ分身が答えます。メインの会話は汚れません。
 
-![understand-mode のデモ](docs/media/demo.gif)
+![what-do-you-mean のデモ](docs/media/demo.gif)
 
 ## できること
 
@@ -33,27 +33,27 @@ Claude Code の出力を、付箋のホワイトボードで寄り道しなが�
 ## インストール
 
 ```bash
-git clone https://github.com/kyoshidajp/understand-mode.git
-cd understand-mode
+git clone https://github.com/kyoshidajp/what-do-you-mean.git
+cd what-do-you-mean
 bash install.sh
 ```
 
-`~/.claude/skills/understand/` にコピーされます。Claude Code を開き直すと `/understand` が使えます。
+`~/.claude/skills/what-do-you-mean/` にコピーされます。Claude Code を開き直すと `/what-do-you-mean` が使えます。
 
 ## 使い方
 
 1. Claude Code で調査や実装をしてもらう
-2. わからないと思ったら `/understand`
-   - やりたいことを書く：`/understand このPRを理解したい`、`/understand #128のPR`、`/understand 認証の流れを理解したい`
+2. わからないと思ったら `/what-do-you-mean`
+   - やりたいことを書く：`/what-do-you-mean このPRを理解したい`、`/what-do-you-mean #128のPR`、`/what-do-you-mean 認証の流れを理解したい`
      → メインのClaudeが調べて、概要→変更のまとまり→必要な分だけのコード抜粋→読むときのポイント の順に説明文書を作ってから開きます
    - 図のモード：何も付けなければ `-2`（図を主役に、本文も組み替えます）。直前の回答だけは `-1` になります
-     - `-1`：**本文はそのまま**、段落の合間に図とグラフが入ります（例：`/understand -1 このPRを理解したい`）
-     - `-2`：図を主役に、本文も組み替えます。直前の回答を書き直したいときは `/understand -2` と明示します
+     - `-1`：**本文はそのまま**、段落の合間に図とグラフが入ります（例：`/what-do-you-mean -1 このPRを理解したい`）
+     - `-2`：図を主役に、本文も組み替えます。直前の回答を書き直したいときは `/what-do-you-mean -2` と明示します
      - `-0`：図を入れず、そのまま開きます
-   - 全体像の付箋つき：`/understand -o このPRを理解したい`（開いた瞬間に、細部を捨てた「何が問題で、だからこうする」の付箋が1枚貼ってあります。`-1 -o` のように図のモードと併用できます）
-   - 直前の回答：`/understand`
-   - ファイル：`/understand src/report.py`
-   - 未コミットの変更をレビュー：`/understand diff`（ブランチとの差分は `/understand diff main`）
+   - 全体像の付箋つき：`/what-do-you-mean -o このPRを理解したい`（開いた瞬間に、細部を捨てた「何が問題で、だからこうする」の付箋が1枚貼ってあります。`-1 -o` のように図のモードと併用できます）
+   - 直前の回答：`/what-do-you-mean`
+   - ファイル：`/what-do-you-mean src/report.py`
+   - 未コミットの変更をレビュー：`/what-do-you-mean diff`（ブランチとの差分は `/what-do-you-mean diff main`）
 3. ブラウザでホワイトボードが開くので、わからない箇所を選択して付箋を作る
 4. 理解できたら「理解を終える」→ 返す付箋を選ぶ →「メインに送って閉じる」
 5. Claude Code に戻って「終わった」と伝える。メインのClaudeが内容を受けて本筋を直します（指摘が違う場合は理由を示して押し返します）
@@ -73,7 +73,7 @@ bash install.sh
 
 設定ファイルはありません。モデルも道具もSQLの書き方も、分身がメインのセッションから引き継ぎます。
 
-変えられるのは待ち時間だけです。重い調べものに時間がかかるようなら、`UNDERSTAND_TIMEOUT_SEC=600` のように環境変数で伸ばせます（既定は300秒）。
+変えられるのは待ち時間だけです。重い調べものに時間がかかるようなら、`WHAT_DO_YOU_MEAN_TIMEOUT_SEC=600` のように環境変数で伸ばせます（既定は300秒）。
 
 ## しくみ
 
@@ -97,7 +97,7 @@ bash install.sh
 ## アンインストール
 
 ```bash
-rm -rf ~/.claude/skills/understand
+rm -rf ~/.claude/skills/what-do-you-mean
 ```
 
 ## 開発する人へ
@@ -114,4 +114,4 @@ npm i && npm run test:e2e   # mock を動かしたまま、画面を一通り自
 
 ## ライセンス
 
-MIT（`LICENSE` を参照）。同梱しているライブラリは `skill/understand/app/public/vendor/LICENSE-*` を参照してください。
+MIT（`LICENSE` を参照）。同梱しているライブラリは `skill/what-do-you-mean/app/public/vendor/LICENSE-*` を参照してください。
