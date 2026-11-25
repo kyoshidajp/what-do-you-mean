@@ -33,3 +33,57 @@ flowchart LR
 ```
 
 中央店だけが跳ねているわけではないので、イベントだけで説明するのは無理があります。
+
+## 集計の流れ（PlantUML）
+
+元の文書が PlantUML で書かれていても、Mermaid に書き換えて図にします。
+
+```plantuml
+@startuml
+participant "集計のバッチ" as B
+database "売上の表" as DB
+B -> DB : 店ごとの日次売上を読む
+alt イベントの日
+  B -> B : 平常日の平均と比べる
+else 平常日
+  B -> B : そのまま足す
+end
+DB --> B : 結果
+note right of B : 祝日は平常日に含めない
+@enduml
+```
+
+```plantuml
+@startuml
+skinparam class<<new>> {
+  BorderColor #2E75B6
+}
+package "集計 app/models/" {
+  class "Sales::Daily" as SD <<new>> {
+    店ごとの日次売上
+    ..
+    + store_id : bigint
+    + amount : decimal(10,0)
+    + {static} for_month(month)
+    .. 月の日次売上を返す ..
+  }
+  class "Store" as ST
+}
+ST "1" --> "0..*" SD : daily_sales
+@enduml
+```
+
+```plantuml
+@startuml
+|店長|
+start
+:日次売上を見る;
+if (前週より2割以上多いか) then (はい)
+  :イベントの有無を確かめる;
+else (いいえ)
+endif
+|本部|
+:月次の報告に載せる;
+stop
+@enduml
+```

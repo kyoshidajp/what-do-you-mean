@@ -1,5 +1,5 @@
 'use strict';
-// understand-mode フロントエンド（依存：marked / DOMPurify / mermaid / vega-embed / highlight.js）
+// understand-mode フロントエンド（依存：marked / DOMPurify / mermaid / vega-embed / highlight.js / plantuml.js）
 
 const $ = (s) => document.querySelector(s);
 const KIND = { question: '質問', detail: '詳しく', term: '用語', diagram: '図', data: 'データ', review: 'レビュー', memo: 'メモ', overview: '全体像' };
@@ -62,6 +62,8 @@ async function init() {
   mainBody.querySelectorAll('pre > code').forEach((code) => {
     if (code.classList.contains('language-mermaid')) {
       const box = el('div', 'diagram-box'); code.parentElement.replaceWith(box); renderMermaid(box, code.textContent);
+    } else if (isPlantUml(code) && renderPlantUml(code)) {
+      // 図にした
     } else if (code.classList.contains('language-vega-lite') || code.classList.contains('language-vegalite')) {
       // 本筋のグラフは自前のデータを持っている（付箋のようにSQL結果を差し込まない）
       const box = el('div', 'chart-box'); code.parentElement.replaceWith(box); renderChart(box, code.textContent, null);
@@ -585,6 +587,8 @@ function renderMessage(st, m) {
       const box = el('div', 'diagram-box');
       pre.replaceWith(box);
       renderMermaid(box, code.textContent);
+    } else if (isPlantUml(code) && renderPlantUml(code)) {
+      // 図にした
     } else if (lang === 'json') {
       try {
         const j = JSON.parse(code.textContent);
@@ -712,7 +716,25 @@ function renderChart(box, text, result, st) {
   }
 }
 
-async function renderMermaid(box, code) {
+// PlantUML は Mermaid に書き換えて描く（plantuml.js）。書き換えられない図はコードのまま残す。
+// 元の図そのものではないので、図の下に元のコードを畳んで添える。
+const isPlantUml = (code) => /language-(plantuml|puml|uml)\b/.test(code.className) || /^\s*@startuml\b/.test(code.textContent);
+function renderPlantUml(code) {
+  const src = code.textContent;
+  const mm = plantumlToMermaid(src);
+  if (!mm) return false;
+  const box = el('div', 'diagram-box');
+  const fig = el('div');
+  const d = el('details', 'diagram-src');
+  d.append(el('summary', null, 'PlantUML から変換した図（元のコードを見る）'));
+  const p = el('pre'); p.textContent = src; d.append(p);
+  box.append(fig, d);
+  code.parentElement.replaceWith(box);
+  renderMermaid(fig, mm, src);
+  return true;
+}
+
+async function renderMermaid(box, code, original = code) {
   const id = 'mm' + (++mmSeq);
   try {
     const { svg } = await mermaid.render(id, code);
@@ -721,7 +743,7 @@ async function renderMermaid(box, code) {
     const tmp = document.getElementById('d' + id); if (tmp) tmp.remove();
     box.innerHTML = '';
     box.append(el('p', null, '図を描けませんでした。元の記述：'));
-    const p = el('pre'); p.textContent = code; box.append(p);
+    const p = el('pre'); p.textContent = original; box.append(p);
   }
   drawWires();
 }
