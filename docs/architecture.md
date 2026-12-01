@@ -35,7 +35,7 @@ sequenceDiagram
 | `skill/what-do-you-mean/pr-guide.md` | 依頼文がPR・ブランチのときの、説明文書の作り方 |
 | `skill/what-do-you-mean/app/server.js` | ローカルサーバー。依存パッケージなし（Node 18+ 標準のみ）。設定ファイルを持たない |
 | `skill/what-do-you-mean/app/public/` | 画面（素の JS。ビルドなし）。`favicon.svg` は方眼の上の虫めがね（紙・方眼・付箋の黄とインクの紺で、アプリと同じ色）。見た目は方眼ノート風 |
-| `skill/what-do-you-mean/app/public/vendor/` | marked 12.0.2 / DOMPurify 3.4.17 / mermaid 12.3.0 / vega 6.4.0 / vega-lite 6.5.0 / vega-embed 7.3.0 / highlight.js 11.12.0（オフラインで動くよう同梱。ライセンス同梱） |
+| `skill/what-do-you-mean/app/public/vendor/` | marked 12.0.2 / DOMPurify 3.4.17 / mermaid 12.3.0 / vega 6.4.0 / vega-lite 6.5.0 / vega-embed 7.3.0 / highlight.js 11.12.0 ＋ HAML（オフラインで動くよう同梱。ライセンス同梱） |
 | `dev/` | 開発用（モック、e2e、SQL実行のテスト、サンプルPR作成、スキルのリンク）。デモの題材は作り話です |
 
 ## 作業フォルダ `<DIR>`
@@ -150,7 +150,7 @@ npm audit                      # 0 件になる組み合わせを探す
 | marked | `marked.min.js` |
 | mermaid | `dist/mermaid.min.js` |
 | vega / vega-lite / vega-embed | `build/<名前>.min.js` |
-| @highlightjs/cdn-assets | `highlight.min.js`（よく使う言語だけの版） |
+| @highlightjs/cdn-assets | `highlight.min.js`（よく使う言語だけの版）、`languages/haml.min.js`（`highlight-haml.min.js` として。よく使う言語の版に入っていない） |
 
 vega-lite のメジャーを上げたら、`app.js` の `$schema` の既定値（`.../vega-lite/v6.json`）も合わせること。
 
