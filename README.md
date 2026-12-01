@@ -114,4 +114,6 @@ npm i && npm run test:e2e   # mock を動かしたまま、画面を一通り自
 
 ## ライセンス
 
+このリポジトリは Fumihiro Kubota さんの [fkubota/understand-mode](https://github.com/fkubota/understand-mode) をもとにしています。
+
 MIT（`LICENSE` を参照）。同梱しているライブラリは `skill/what-do-you-mean/app/public/vendor/LICENSE-*` を参照してください。

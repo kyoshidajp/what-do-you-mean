@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2026 Fumihiro Kubota
+Copyright (c) 2026 Katsuhiko Yoshida
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -24,4 +25,4 @@ SOFTWARE.
 
 skill/what-do-you-mean/app/public/vendor/ に同梱しているライブラリは、それぞれの
 作者が配布しているものです。ライセンスは同じフォルダの LICENSE-* を参照して
-ください（marked / DOMPurify / mermaid / vega / vega-lite / vega-embed）。
+ください（marked / DOMPurify / highlight.js / mermaid / vega / vega-lite / vega-embed）。
