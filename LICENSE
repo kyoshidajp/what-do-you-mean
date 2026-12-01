@@ -25,4 +25,4 @@ SOFTWARE.
 
 skill/what-do-you-mean/app/public/vendor/ に同梱しているライブラリは、それぞれの
 作者が配布しているものです。ライセンスは同じフォルダの LICENSE-* を参照して
-ください（marked / DOMPurify / mermaid / vega / vega-lite / vega-embed）。
+ください（marked / DOMPurify / highlight.js / mermaid / vega / vega-lite / vega-embed）。
