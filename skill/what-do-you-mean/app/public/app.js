@@ -4,7 +4,8 @@
 const $ = (s) => document.querySelector(s);
 const KIND = { question: '質問', detail: '詳しく', term: '用語', diagram: '図', data: 'データ', review: 'レビュー', memo: 'メモ', overview: '全体像' };
 const ACTION_LABEL = { detail: 'もっと詳しく', term: 'この用語を調べる', diagram: '図で見せて', data: 'データで確かめたい', review: 'ここをレビューして' };
-const WIRE_COLOR = { question: '#c9a400', detail: '#c9a400', term: '#5f70b6', diagram: '#9a937f', data: '#476b92', review: '#3f8f5a', memo: '#9fbddf', overview: '#c4765a' };
+// style.css の --kline と同じ値（種類ごとに付箋・テープ・蛍光ペン・線の色をそろえている）
+const WIRE_COLOR = { question: '#d4ae2a', detail: '#d4ae2a', term: '#7d8bd4', diagram: '#b29d70', data: '#4c9fb2', review: '#5fa678', memo: '#9fb0c6', overview: '#d4826a' };
 const STORE_KEY = 'what-do-you-mean-state';
 // サーバーが発行した合言葉。URLから受け取り、API呼び出しのたびに添える
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
@@ -644,7 +645,7 @@ function sqlBox(st, m, sql, pre) {
   const ran = (m.ranSql || []).includes(sql.trim()) || m.kind === 'result';
   const box = el('div', 'sql-box' + (ran ? ' ran' : ''));
   const head = el('div', 'sql-head');
-  head.append(el('span', null, ran ? '実行したSQL' : (autoRun ? '提案されたSQL（まもなく実行します）' : '提案されたSQL（まだ実行していません）')));
+  head.append(el('span', 'sql-state' + (ran ? ' ran' : ''), ran ? '実行したSQL' : (autoRun ? '提案されたSQL（まもなく実行します）' : '提案されたSQL（まだ実行していません）')));
   head.append(el('span', 'spacer'));
   const code = pre.querySelector('code');
   if (!ran) {
@@ -761,6 +762,9 @@ function rehighlight(root, sourceId) {
       mk.dataset.sid = cid;
       mk.title = c.title;
       mk.onclick = () => { focusSticky(cid); };
+      // 印に乗せている間、つながる付箋に枠を付ける
+      mk.onmouseenter = () => { const b = document.getElementById('st-' + cid); if (b) b.classList.add('hot'); };
+      mk.onmouseleave = () => { const b = document.getElementById('st-' + cid); if (b) b.classList.remove('hot'); };
     });
   });
 }

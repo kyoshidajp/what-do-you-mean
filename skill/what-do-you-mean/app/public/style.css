@@ -10,11 +10,7 @@
   --ink-soft: #6c7385;
   --navy: #2b3550;
   --indigo: #5f70b6;
-  --steel: #5a7fa6;
-  --sky-100: #e7eef7;
-  --sky-300: #bcd0e6;
   --sand-100: #f4f1e6;
-  --sand-200: #e6e0cf;
   --coral: #e0573e;
   --amber-line: #efd9a8;
   --yellow: #fdf7d2;          /* 付箋の地色 */
@@ -22,12 +18,10 @@
   --yellow-line: #d9b63a;
   --yellow-ink: #6b5a00;
   --pink: #fcebe6;
-  --pink-mark: #fbdcd4;
   --pink-ink: #a0412a;
-  --blue-note: #e9f0f9;
-  --blue-mark: #d9e6f5;
   --green-note: #eaf4ed;
   --green-mark: #d5e9dc;
+  --impact: #c8452f;          /* 影響あり（チップとボタンだけを塗る） */
   --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
   /* 読む文章の書体。ここ1行で全体が切り替わる */
   --serif: "Toppan Bunkyu Gothic", "Hiragino Sans", sans-serif;
@@ -70,14 +64,19 @@ button { font-family: inherit; cursor: pointer; }
 
 /* マークダウン */
 .md { font-family: var(--serif); font-size: 15px; line-height: 1.95; color: var(--ink); overflow-wrap: anywhere; }
-.md h1 { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.55; color: var(--ink); margin: 0 0 16px; letter-spacing: .03em; }
-.md h2 { font-family: var(--serif); font-size: 18px; font-weight: 500; color: var(--ink); margin: 24px 0 8px; letter-spacing: .02em; }
-.md h3 { font-family: var(--serif); font-size: 16px; font-weight: 500; color: var(--ink); margin: 18px 0 6px; }
+.md h1 { font-family: var(--serif); font-size: 24px; font-weight: 700; line-height: 1.55; color: var(--ink); margin: 0 0 16px; letter-spacing: .01em; }
+/* h2 はノートの罫のような下線で区切る */
+.md h2 { font-family: var(--serif); font-size: 18.5px; font-weight: 700; color: var(--ink); margin: 24px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--edge); letter-spacing: .02em; }
+.md h3 { font-family: var(--serif); font-size: 15.5px; font-weight: 700; color: var(--ink); margin: 18px 0 6px; }
 .md p { margin: 0 0 12px; }
+.md strong { font-weight: 700; color: #1b2236; }
 .md ul, .md ol { margin: 0 0 12px; padding-left: 22px; }
-.md code { font-family: var(--mono); font-size: 12px; background: var(--sand-100); padding: 1px 5px; border-radius: 3px; }
+.md li { margin-bottom: 2px; }
+.md li::marker { color: #9a8f6c; font-weight: 700; }
+/* 紙と同じ砂色だと埋もれるので、青みの地と細い枠で浮かせる */
+.md code { font-family: var(--mono); font-size: 12.5px; background: #eef0f6; color: #34405e; border: 1px solid #dde1ec; padding: 1px 5px; border-radius: 3px; }
 .md pre { margin: 0 0 12px; padding: 12px; background: #fbfaf5; border: 1px solid var(--edge); border-radius: 3px; overflow-x: auto; }
-.md pre code { font-family: var(--mono); background: none; padding: 0; font-size: 12px; line-height: 1.7; white-space: pre; }
+.md pre code { font-family: var(--mono); background: none; border: 0; color: inherit; padding: 0; font-size: 12px; line-height: 1.7; white-space: pre; }
 /* コードの色（highlight.js のクラス）。紙の上で読める落ち着いた色にする */
 .hljs-comment, .hljs-quote { color: #8b8a80; font-style: italic; }
 .hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-meta .hljs-keyword { color: #8a3f9c; }
@@ -89,55 +88,65 @@ button { font-family: inherit; cursor: pointer; }
 .hljs-meta, .hljs-subst { color: #5a7fa6; }
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: 700; }
-.md table { border-collapse: collapse; margin: 0 0 12px; font-size: 12.5px; font-family: var(--font); }
-.md th, .md td { border: 1px solid var(--edge); padding: 5px 9px; text-align: left; }
-.md th { background: var(--sand-100); font-weight: 700; }
-.md blockquote { margin: 0 0 12px; padding-left: 12px; border-left: 2px solid var(--sky-300); color: var(--ink-soft); }
+/* 表は横罫と1行おきの地色。数字は桁がそろうように */
+.md table { border-collapse: collapse; margin: 0 0 12px; font-size: 12.5px; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.md th, .md td { border-bottom: 1px solid var(--edge); padding: 5px 9px; text-align: left; }
+.md th { background: #f1ecdc; font-weight: 700; border-bottom: 1.5px solid #cfc6ad; }
+.md tbody tr:nth-child(even) { background: #faf7ee; }
+.md blockquote { margin: 0 0 12px; padding: 8px 12px; background: #f2f5fb; border-left: 3px solid #7d8bd4; border-radius: 0 3px 3px 0; color: #454e66; }
+
+/* 種類ごとの色。地（--note）・チップ（--chip と --kink）・テープと線（--kline）・蛍光ペン（--mk）を1系統にそろえる。
+   線の色は app.js の WIRE_COLOR に同じ値を書いている */
+:where(.sticky, mark.anc) { --note: var(--yellow); --chip: #f5e49a; --kink: #715800; --kline: #d4ae2a; --mk: var(--yellow-mark); }
+.t-term { --note: #edf0fa; --chip: #dbe0f6; --kink: #3c4b98; --kline: #7d8bd4; --mk: #dfe4f7; }
+.t-diagram { --note: #f7f4ea; --chip: #e9e0c6; --kink: #66532c; --kline: #b29d70; --mk: #ece4cd; }
+.t-data { --note: var(--paper-card); --chip: #d5ebf0; --kink: #0d6577; --kline: #4c9fb2; --mk: #d3eaf0; }
+.t-review { --note: var(--green-note); --chip: #cfe6d7; --kink: #2a6b42; --kline: #5fa678; --mk: var(--green-mark); }
+.t-memo { --note: var(--paper-card); --chip: #e4e9f0; --kink: #4d5d72; --kline: #9fb0c6; --mk: transparent; }
+.t-overview { --note: var(--pink); --chip: #f6d3c8; --kink: #963a25; --kline: #d4826a; --mk: #f8dcd3; }
 
 /* 蛍光ペンで引いた線に見せる */
-mark.anc { background: linear-gradient(transparent 52%, var(--yellow-mark) 52%, var(--yellow-mark) 94%, transparent 94%);
+mark.anc { background: linear-gradient(transparent 52%, var(--mk) 52%, var(--mk) 94%, transparent 94%);
   border-bottom: 0; color: inherit; cursor: pointer; padding: 0 1px; }
-mark.anc.t-term { background: linear-gradient(transparent 52%, var(--blue-mark) 52%, var(--blue-mark) 94%, transparent 94%); }
-mark.anc.t-diagram { background: linear-gradient(transparent 52%, var(--sand-200) 52%, var(--sand-200) 94%, transparent 94%); }
-mark.anc.t-data { background: linear-gradient(transparent 52%, var(--blue-mark) 52%, var(--blue-mark) 94%, transparent 94%); }
-mark.anc.t-memo { background: none; border-bottom: 1.5px dashed var(--sky-300); }
-mark.anc.impact { background: linear-gradient(transparent 52%, var(--pink-mark) 52%, var(--pink-mark) 94%, transparent 94%); }
+mark.anc.t-memo { background: none; border-bottom: 1.5px dashed var(--kline); }
+/* 影響ありでも種類の色は残し、朱の下線を足すだけにする */
+mark.anc.impact { box-shadow: inset 0 -2px 0 var(--impact); }
+/* 印に乗せると濃く太くなり、つながる付箋に枠が付く（app.js が .hot を付け外しする） */
+mark.anc:hover { background: linear-gradient(transparent 22%, var(--mk) 22%, var(--mk) 96%, transparent 96%); box-shadow: inset 0 -2px 0 rgba(43,53,80,.35); }
+mark.anc.impact:hover { box-shadow: inset 0 -2px 0 var(--impact); }
+mark.anc.t-memo:hover { background: rgba(159,176,198,.18); }
 
 /* ---------- 付箋 ---------- */
 .sticky { position: absolute; width: 380px; border-radius: 2px; box-shadow: 0 2px 8px rgba(80,70,40,.11);
-  background: var(--yellow); cursor: auto; display: flex; flex-direction: column; }
+  background: var(--note); cursor: auto; display: flex; flex-direction: column; }
 .sticky.wide { width: 560px; }
-.sticky.t-term { background: var(--blue-note); }
-.sticky.t-diagram { background: #f7f4ea; }
-.sticky.t-data { background: var(--paper-card); border: 1px solid var(--sky-300); }
-.sticky.t-memo { background: var(--paper-card); border: 1px dashed var(--sky-300); }
-/* 全体像（-o で最初から貼ってある1枚）。最初に目が行くよう、ほかの付箋と違う暖色にする */
-.sticky.t-overview { background: var(--pink); }
-.sticky.t-overview .st-tape { background: rgba(196,118,90,.22); }
+.sticky.t-data { border: 1px solid color-mix(in srgb, var(--kline) 55%, transparent); }
+.sticky.t-memo { border: 1px dashed var(--kline); }
+/* 全体像（-o で最初から貼ってある1枚）は、最初に目が行くよう、ほかの付箋と違う暖色（--note を上で桃色にしている） */
 /* 地図として一度に見渡せるよう、ほかの付箋より高くする（図が入ると320pxでは切れる） */
 .sticky.t-overview .st-body { max-height: 560px; }
 /* 影響ありでも付箋の地色は変えない。印はチップだけに任せる */
 .sticky.focused { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+.sticky.hot { outline: 2px solid var(--kline); outline-offset: 3px; }
 /* 上辺に貼ったマスキングテープ */
 .st-tape { position: absolute; left: 50%; top: -9px; width: 118px; height: 17px; transform: translateX(-50%);
-  background: rgba(150,160,180,.22); border-radius: 1px; }
-
-.sticky.t-term .st-tape, .sticky.t-data .st-tape { background: rgba(120,150,190,.22); }
+  background: color-mix(in srgb, var(--kline) 42%, transparent); border-radius: 1px; }
 .sticky.folded .st-tape { display: none; }
 
 .st-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 16px 6px; cursor: move; user-select: none; }
 .st-head .st-kind { order: 1; margin-right: auto; }
 .st-head .st-btn { order: 1; }
 .st-head .kids { order: 1; }
-.st-kind { flex: none; font-size: 10.5px; font-weight: 400; letter-spacing: .06em; color: var(--ink-soft); }
-.t-data .st-kind, .t-review .st-kind { background: none; color: var(--ink-soft); }
-/* 影響ありのチップ */
-.impact .st-kind { color: var(--coral); background: rgba(224,87,62,.13); border: 1px solid rgba(224,87,62,.42);
-  border-radius: 999px; padding: 2px 9px; letter-spacing: .04em; }
+/* 種類のチップ。薄い地に濃い文字、頭に点 */
+.st-kind { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+  padding: 1px 9px; border-radius: 999px; background: var(--chip); color: var(--kink); }
+.st-kind::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+/* 影響ありはチップだけを塗りつぶす（文字は種類の名前のまま） */
+.impact .st-kind { background: var(--impact); color: #fff; }
 .st-title { order: 2; flex: 0 0 100%; font-family: var(--serif); font-size: 15px; font-weight: 400; line-height: 1.7;
   color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .st-btn { flex: none; font-size: 10.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(43,53,80,.22); background: rgba(255,255,255,.55); color: var(--ink-soft); }
-.st-btn.on { background: rgba(224,87,62,.12); color: var(--coral); border-color: rgba(224,87,62,.5); }
+.st-btn.on { background: var(--impact); color: #fff; border-color: var(--impact); }
 .st-anchor { margin: 0 16px 8px; font-family: var(--serif); font-size: 12px; color: var(--ink-soft); line-height: 1.7;
   border-left: 2px solid rgba(43,53,80,.16); padding-left: 9px; max-height: 3.4em; overflow: hidden; }
 .st-body { padding: 4px 16px 10px; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
@@ -186,8 +195,12 @@ mark.anc.impact { background: linear-gradient(transparent 52%, var(--pink-mark) 
 .sql-box .sql-head { display: flex; align-items: center; gap: 6px; padding: 6px 9px; background: #fdf6e5; font-size: 11px; color: var(--ink-soft); font-family: var(--font); }
 .sql-box pre { margin: 0; border: 0; border-radius: 0; background: var(--paper-card); }
 .sql-box pre code[contenteditable="true"] { outline: 1.5px dashed var(--indigo); display: block; }
-.sql-box.ran { border-color: var(--sky-300); }
-.sql-box.ran .sql-head { background: var(--sky-100); }
+.sql-box.ran { border-color: #9fcbd5; }
+.sql-box.ran .sql-head { background: #eaf5f7; }
+/* 未実行は琥珀、実行済みは青緑のチップで、文字でも状態を示す */
+.sql-state { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fbecc8; color: #8a5a00; }
+.sql-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sql-state.ran { background: #d5ebf0; color: #0d6577; }
 .btn-run { font-size: 11.5px; padding: 5px 12px; border: 1px solid rgba(43,53,80,.26); border-radius: 2px; background: rgba(43,53,80,.06); color: var(--ink); }
 .btn-mini { font-size: 11.5px; padding: 4px 10px; border: 1px solid var(--edge); border-radius: 2px; background: var(--paper-card); color: var(--ink-soft); }
 .diagram-box { margin: 6px 0 10px; padding: 10px; background: var(--paper-card); border: 1px solid var(--edge); border-radius: 2px; overflow-x: auto; }
@@ -241,21 +254,21 @@ details.result > summary { cursor: pointer; font-family: var(--font); font-size:
 .done p { color: var(--ink-soft); }
 
 /* ---------- レビュー付箋・コード ---------- */
-.sticky.t-review { background: var(--green-note); }
-.sticky.t-review .st-tape { background: rgba(90,150,110,.22); }
-mark.anc.t-review { background: linear-gradient(transparent 52%, var(--green-mark) 52%, var(--green-mark) 94%, transparent 94%); }
 .st-anchor.code { font-family: var(--mono); font-size: 11px; white-space: pre; max-height: 4.8em; overflow: hidden; }
 .main-card:has(pre.numbered) { width: 860px; }
 pre.numbered { padding: 10px 0; }
 pre.numbered code { counter-reset: none; display: block; }
 pre.numbered .ln { display: block; min-height: 1.7em; padding: 0 12px 0 0; }
-pre.numbered .ln::before { content: attr(data-line); display: inline-block; width: 3.2em; margin-right: 12px; padding-right: 8px; text-align: right; color: #a9a8a0; border-right: 1px solid var(--edge); user-select: none; }
-pre.numbered .ln.add { background: #eaf4ec; }
-pre.numbered .ln.del { background: #fbeae6; }
-pre.numbered .ln.hunk { background: var(--sand-100); color: var(--steel); }
+pre.numbered .ln::before { content: attr(data-line); display: inline-block; width: 3.2em; margin-right: 12px; padding-right: 8px; text-align: right; color: #8f8d84; border-right: 1px solid var(--edge); user-select: none; }
+/* 追加・削除は地色に加えて左端の帯と行番号の色でも示す */
+pre.numbered .ln.add { background: #e1f1e5; box-shadow: inset 3px 0 0 #5fa678; }
+pre.numbered .ln.del { background: #fbe2dc; box-shadow: inset 3px 0 0 #d0644d; }
+pre.numbered .ln.add::before { color: #2a6b42; }
+pre.numbered .ln.del::before { color: #963a25; }
+pre.numbered .ln.hunk { background: #e8eefa; color: #3c4b98; font-weight: 700; }
 pre.numbered .ln.meta { color: var(--ink-soft); font-weight: 700; }
 pre.numbered mark.anc { display: inline; }
-.code-file { margin: 4px 0 0; padding: 6px 12px; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); background: var(--sand-100); border: 1px solid var(--edge); border-bottom: 0; border-radius: 2px 2px 0 0; overflow-wrap: anywhere; }
+.code-file { margin: 4px 0 0; padding: 6px 12px; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink); background: #ede8d9; border: 1px solid var(--edge); border-bottom: 0; border-radius: 2px 2px 0 0; overflow-wrap: anywhere; }
 .code-file + pre { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: 0; }
 .msg .code-file + pre.numbered .ln::before { width: 2.6em; }
 /* Mermaid のラベルに本文の行間・余白が効いて文字が切れるのを防ぐ */
